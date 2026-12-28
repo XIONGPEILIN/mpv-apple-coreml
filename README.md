@@ -2,6 +2,7 @@
 
 # mpv
 
+**Apple Silicon fork** · [Core ML setup and Ctrl+1/2/3 presets](DOCS/apple-sr.md) · [Shader converter](https://github.com/XIONGPEILIN/glsl-sr) (access required)
 
 * [External links](#external-links)
 * [Overview](#overview)
