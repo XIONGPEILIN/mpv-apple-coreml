@@ -650,6 +650,9 @@ bool mp_output_chain_update_filters(struct mp_output_chain *c,
     talloc_free(p->user_filters);
     p->user_filters = res;
     p->num_user_filters = num_res;
+#if HAVE_APPLE_SR
+    p->stream_info.last_user_filter = num_res ? res[num_res - 1]->f : NULL;
+#endif
 
     relink_filter_list(p);
 

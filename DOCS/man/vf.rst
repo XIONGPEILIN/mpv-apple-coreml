@@ -466,6 +466,47 @@ Available mpv-only filters are:
             subtitle colors and video under the influence of the video equalizer
             settings.
 
+``apple-sr=model=<path>[:warmup=<yes|no>][:high-depth=<yes|no>]``
+    Double video resolution on Apple Silicon with an external Core ML
+    model. Requires macOS 13 or later and a build with ``-Dapple-sr=enabled``.
+    Core ML may use the CPU and Neural Engine. No models are bundled.
+
+    ``model``
+        Path to a trusted compiled ``.mlmodelc`` directory. The model takes
+        an FP16 array ``luma`` with fixed shape (1, 1, H, W) and returns
+        an FP16 array ``upscaled`` with shape (1, 1, 2H, 2W). Both use
+        normalized luma. The output may overshoot 0–1 before display.
+        The tile size must be at least 15x15
+        and at most 4096x2160. Tiling assumes a local model requiring at
+        most seven neighboring pixels on each side. Chroma is scaled separately.
+
+    ``warmup``
+        By default, loading is synchronous and a load error prevents filter
+        creation. With ``yes``, load and prime the model in the background
+        and pass through frames until ready. This can change the output
+        size during playback and break fixed-size encoding. If loading fails,
+        frames pass through until the filter is recreated. A prediction
+        failure after loading causes passthrough until the next filter reset.
+
+    ``high-depth``
+        Keep FP16 luma and UNORM16 chroma on the original grid for the last
+        user filter on gpu-next. Other outputs and downstream filters use
+        the input format. The default is ``no``.
+
+    Supports software nv12, yuv420p, p010, yuv420p10 and yuv444p10 up to 4096x2160.
+    Frames smaller than one tile, requiring more than 512 tiles or using
+    unsupported formats pass through unchanged. Place this filter before
+    any frame duplication filter to process each source frame only once.
+
+    For a filter labeled ``@sr``, ``vf-metadata/sr`` reports ``failed`` (yes/no),
+    the number of frames successfully upscaled (``frames``) and, after the
+    first success, the average processing time in milliseconds (``ms``).
+    Loading and unsupported frames do not set ``failed``. Check whether
+    ``frames`` increases to confirm that upscaling is active. The ``model`` key
+    identifies the requested model path. During a paused refresh seek the
+    ``preview`` filter command accepts the target timestamp to bypass decoder
+    preroll. The hint expires at that frame or on the next reset.
+
 ``vapoursynth=file:buffered-frames:concurrent-frames:user-data``
     Loads a VapourSynth filter script. This is intended for streamed
     processing: mpv actually provides a source filter, instead of using a

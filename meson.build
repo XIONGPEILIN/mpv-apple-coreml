@@ -1604,6 +1604,23 @@ if macos_sdk_version != '0.0'
     add_project_link_arguments(objc_link_flags, language: ['c', 'objc'])
 endif
 
+apple_sr = get_option('apple-sr').require(
+    darwin and host_machine.cpu_family() == 'aarch64' and
+    macos_sdk_version.version_compare('>= 13') and
+    (get_option('apple-sr').disabled() or meson.get_compiler('objc').compiles('''
+        #if !defined(__arm64__) || __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ < 130000
+        #error macOS 13 on Apple Silicon required
+        #endif
+        int main(void) { return 0; }
+    ''', name: 'Apple SR deployment target')),
+    error_message: 'Apple SR requires macOS 13 or later on Apple Silicon',
+)
+features += {'apple-sr': apple_sr.allowed()}
+if features['apple-sr']
+    dependencies += dependency('appleframeworks', modules: ['CoreML', 'Accelerate', 'CoreVideo', 'Foundation'])
+    sources += files('video/filter/vf_apple_sr.m')
+endif
+
 swift = get_option('swift-build').require(
     darwin and features['cocoa'],
     error_message: 'cocoa was not found',

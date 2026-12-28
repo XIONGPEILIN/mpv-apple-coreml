@@ -318,6 +318,12 @@ enum mp_imgfmt {
     IMGFMT_VULKAN,          // VKImage
     IMGFMT_DRMPRIME,        // AVDRMFrameDescriptor
 
+#if HAVE_APPLE_SR
+    // GPU-only FP16 luma with UNORM16 chroma on the original sample grid.
+    IMGFMT_410PH,
+    IMGFMT_420PH,
+#endif
+
     // Generic pass-through of AV_PIX_FMT_*. Used for formats which don't have
     // a corresponding IMGFMT_ value.
     IMGFMT_AVPIXFMT_START,
@@ -325,6 +331,13 @@ enum mp_imgfmt {
 
     IMGFMT_END,
 };
+
+#if HAVE_APPLE_SR
+static inline bool mp_imgfmt_is_apple_sr(int fmt)
+{
+    return fmt == IMGFMT_410PH || fmt == IMGFMT_420PH;
+}
+#endif
 
 #define IMGFMT_IS_HWACCEL(fmt) (!!(mp_imgfmt_get_desc(fmt).flags & MP_IMGFLAG_HWACCEL))
 

@@ -735,6 +735,10 @@ static int plane_data_from_imgfmt(struct pl_plane_data out_data[4],
         data->type = (desc.flags & MP_IMGFLAG_TYPE_FLOAT)
                             ? PL_FMT_FLOAT
                             : (use_uint ? PL_FMT_UINT : PL_FMT_UNORM);
+#if HAVE_APPLE_SR
+        if (mp_imgfmt_is_apple_sr(imgfmt))
+            data->type = p ? PL_FMT_UNORM : PL_FMT_FLOAT;
+#endif
     }
 
     if (any_padded && !out_bits)
@@ -1131,6 +1135,16 @@ static bool map_frame(pl_gpu gpu, pl_tex *tex, const struct pl_source_frame *src
 
     // Update chroma location, must be done after initializing planes
     pl_frame_set_chroma_location(frame, par.chroma_location);
+#if HAVE_APPLE_SR
+    if (mp_imgfmt_is_apple_sr(mpi->imgfmt)) {
+        // Luma doubled while chroma stayed on the original sample grid.
+        frame->repr.bits = par.repr.bits;
+        for (int n = 1; n < frame->num_planes; n++) {
+            frame->planes[n].shift_x *= 2;
+            frame->planes[n].shift_y *= 2;
+        }
+    }
+#endif
 
     if (mpi->enhancement_layer) {
         struct mp_image *el = mpi->enhancement_layer;

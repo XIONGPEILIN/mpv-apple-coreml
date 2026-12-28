@@ -52,6 +52,16 @@ void init_imgfmts_list(void)
 
     for (int fmt = IMGFMT_START; fmt <= IMGFMT_END; fmt++) {
         struct mp_imgfmt_desc d = mp_imgfmt_get_desc(fmt);
+#if HAVE_APPLE_SR
+        // Check private GPU layouts separately from the shared FFmpeg snapshots.
+        if (mp_imgfmt_is_apple_sr(fmt)) {
+            int shift = fmt == IMGFMT_410PH ? 2 : 1;
+            mp_require(d.num_planes == 3 && d.chroma_xs == shift && d.chroma_ys == shift);
+            mp_require(d.bpp[0] == 16 && d.bpp[1] == 16 && d.bpp[2] == 16);
+            mp_require(mp_imgfmt_get_component_type(fmt) == MP_COMPONENT_TYPE_UNKNOWN);
+            continue;
+        }
+#endif
         enum AVPixelFormat pixfmt = imgfmt2pixfmt(fmt);
         if (d.id || pixfmt != AV_PIX_FMT_NONE) {
             mp_require(num_imgfmts < MP_ARRAY_SIZE(imgfmts)); // enlarge that array

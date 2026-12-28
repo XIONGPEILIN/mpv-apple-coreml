@@ -93,6 +93,18 @@ static const struct mp_imgfmt_entry mp_imgfmt_list[] = {
             .comps = { {0, 0, 32}, {0}, {0}, {1, 0, 32} },
         },
     },
+#if HAVE_APPLE_SR
+    [IMGFMT_410PH - IMGFMT_CUST_BASE] = {
+        .name = "yuv410ph",
+        .desc = { .flags = MP_IMGFLAG_COLOR_YUV, .chroma_xs = 2, .chroma_ys = 2,
+                  .comps = { {0, 0, 16}, {1, 0, 16}, {2, 0, 16} } },
+    },
+    [IMGFMT_420PH - IMGFMT_CUST_BASE] = {
+        .name = "yuv420ph",
+        .desc = { .flags = MP_IMGFLAG_COLOR_YUV, .chroma_xs = 1, .chroma_ys = 1,
+                  .comps = { {0, 0, 16}, {1, 0, 16}, {2, 0, 16} } },
+    },
+#endif
     FLOAT_YUV(IMGFMT_444PF,  "yuv444pf",  0, 0, 0),
     FLOAT_YUV(IMGFMT_444APF, "yuva444pf", 0, 0, 1),
     FLOAT_YUV(IMGFMT_420PF,  "yuv420pf",  1, 1, 0),
@@ -547,6 +559,11 @@ static bool get_native_desc(int mpfmt, struct mp_imgfmt_desc *desc)
     if (desc->num_planes)
         desc->flags |= MP_IMGFLAG_HAS_COMPS | MP_IMGFLAG_NE;
 
+#if HAVE_APPLE_SR
+    // The planes have different types. Do not expose them as regular integer YUV.
+    if (mp_imgfmt_is_apple_sr(mpfmt))
+        return true;
+#endif
     if (!(desc->flags & MP_IMGFLAG_TYPE_MASK))
         desc->flags |= MP_IMGFLAG_TYPE_UINT;
 

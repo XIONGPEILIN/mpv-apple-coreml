@@ -109,6 +109,7 @@ option('videotoolbox-gl', type: 'feature', value: 'auto', description: 'Videotoo
 option('videotoolbox-pl', type: 'feature', value: 'auto', description: 'Videotoolbox with libplacebo')
 
 # macOS features
+option('apple-sr', type: 'feature', value: 'disabled', description: 'Core ML luma upscaling on Apple Silicon')
 option('macos-10-15-4-features', type: 'feature', value: 'auto', description: 'macOS 10.15.4 SDK Features')
 option('macos-11-features', type: 'feature', value: 'auto', description: 'macOS 11 SDK Features')
 option('macos-11-3-features', type: 'feature', value: 'auto', description: 'macOS 11.3 SDK Features')
